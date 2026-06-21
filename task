@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prabh Aasra — Task & Project Management (Prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --indigo:#4f46e5; --indigo-d:#4338ca; --indigo-bg:#eef0ff;
+  --sidebar:#11131f; --sidebar-2:#1b1e2e; --sidebar-mut:#9aa0b5;
+  --bg:#f4f5f8; --card:#ffffff; --border:#e9eaef; --border-2:#dfe1e8;
+  --text:#111524; --muted:#6b7180; --muted-2:#9aa0ad;
+  --green:#16a34a; --green-bg:#e7f6ec;
+  --blue:#2563eb; --blue-bg:#e6effd;
+  --amber:#d97706; --amber-bg:#fdf1dc;
+  --red:#dc2626; --red-bg:#fdeaea;
+  --gray-bg:#eef0f3;
+  --r:14px; --r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.app{display:flex;min-height:100vh}
+
+.sidebar{width:236px;background:var(--sidebar);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;padding:22px 20px 18px}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#5b54ec,#7c6cf0);display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand b{font-size:15px;font-weight:600;line-height:1.15;display:block}
+.brand span{font-size:11px;color:var(--sidebar-mut)}
+.nav{padding:6px 12px;flex:1;overflow:auto}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;background:none;color:var(--sidebar-mut);border-radius:9px;font:inherit;font-size:13.5px;cursor:pointer;margin-bottom:2px;text-align:left}
+.nav button i{font-size:19px}
+.nav button:hover{background:var(--sidebar-2);color:#fff}
+.nav button.active{background:var(--indigo);color:#fff;font-weight:500}
+.me{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid #23263a;cursor:pointer}
+.me .av{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.me b{font-size:13px;display:block}
+.me span{font-size:11px;color:var(--sidebar-mut)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.content{padding:26px 30px 50px;max-width:1280px;width:100%}
+.view{display:none}
+.view.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:23px;font-weight:600;letter-spacing:-.4px}
+.head p{color:var(--muted);font-size:13.5px;margin-top:3px}
+.datepill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--indigo);color:#fff;border:none;border-radius:9px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--indigo-d)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border-2)}
+.btn.ghost:hover{background:#f7f8fa}
+
+.cards5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 17px}
+.stat .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.stat .num{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.stat .lbl{color:var(--muted);font-size:12.5px;margin-top:1px}
+.stat .delta{font-size:11.5px;margin-top:9px;display:flex;align-items:center;gap:4px}
+.up{color:var(--green)} .down{color:var(--red)}
+
+.grid3{display:grid;grid-template-columns:1.05fr 1.05fr 1.1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.panel h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#4b5160;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 a{font-size:11.5px;color:var(--indigo);text-transform:none;letter-spacing:0;font-weight:500;cursor:pointer}
+
+.donutwrap{position:relative;height:150px;display:flex;align-items:center;justify-content:center}
+.donutwrap .center{position:absolute;text-align:center}
+.donutwrap .center b{font-size:24px;font-weight:700;display:block}
+.donutwrap .center span{font-size:11px;color:var(--muted)}
+.legend{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.legend div{display:flex;align-items:center;gap:9px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.legend b{margin-left:auto;font-weight:600}
+
+.tbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px}
+.tbar .track{flex:1;height:7px;border-radius:4px;background:var(--gray-bg);overflow:hidden}
+.tbar .fill{height:100%;border-radius:4px}
+.tbar .v{font-weight:600;width:30px;text-align:right}
+.tbar .nm{width:92px;color:var(--muted)}
+
+.dl{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.dl:last-child{border:none}
+.dl .nm{font-weight:500;font-size:13.5px}
+.dl .dt{font-size:12px;color:var(--muted)}
+.dl .left{font-size:12px;font-weight:600}
+
+.proj{display:flex;align-items:center;gap:11px;padding:10px 0}
+.proj .nm{font-size:13.5px;flex:1}
+.proj .track{width:120px;height:6px;border-radius:4px;background:var(--gray-bg);overflow:hidden}
+.proj .fill{height:100%;border-radius:4px}
+.proj .v{font-size:12.5px;font-weight:600;width:34px;text-align:right}
+
+.perf{display:flex;align-items:center;gap:11px;padding:9px 0}
+.perf .av{width:30px;height:30px;border-radius:50%;background:var(--indigo-bg);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+.perf .nm{flex:1;font-size:13.5px}
+.perf .v{font-weight:600;font-size:13px;color:var(--green)}
+
+.ai{background:linear-gradient(160deg,#f3f1ff,#fbf0fb);border:1px solid #e7e3fb}
+.ai .bot{width:46px;height:46px;border-radius:13px;background:var(--indigo);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ai ul{list-style:none;margin:14px 0 0}
+.ai li{display:flex;gap:9px;align-items:flex-start;font-size:13px;padding:6px 0;color:#3a3550}
+.ai li i{color:var(--indigo);font-size:16px;margin-top:1px}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-gray{background:var(--gray-bg);color:var(--muted)}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{background:var(--card);border:1px solid var(--border-2);border-radius:8px;padding:7px 14px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;font-weight:500}
+.tabs button.active{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;display:flex;align-items:center;gap:18px}
+.tcard .id{font-size:12px;font-weight:700;color:var(--indigo);width:64px;flex-shrink:0}
+.tcard .body{flex:1;min-width:0}
+.tcard .ttl{font-weight:600;font-size:14px;margin-bottom:8px}
+.tcard .meta{display:flex;gap:28px;flex-wrap:wrap;font-size:12px}
+.tcard .meta .k{color:var(--muted-2);display:block;margin-bottom:2px;font-size:11px}
+.tcard .pwrap{display:flex;align-items:center;gap:8px;min-width:150px}
+.tcard .track{flex:1;height:6px;border-radius:4px;background:var(--gray-bg);overflow:hidden}
+.tcard .fill{height:100%;border-radius:4px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted-2);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--border)}
+td{padding:12px 8px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border:none}
+.mini-track{display:inline-block;width:74px;height:6px;border-radius:4px;background:var(--gray-bg);overflow:hidden;vertical-align:middle;margin-right:8px}
+.mini-fill{height:100%;border-radius:4px;display:block}
+
+.modal-bg{position:fixed;inset:0;background:rgba(17,21,36,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;z-index:50;overflow:auto}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:720px;padding:26px 28px}
+.modal .mh{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.modal .mh i{font-size:22px;color:var(--indigo)}
+.modal .mh b{font-size:17px;font-weight:600}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:7px}
+.field label .req{color:var(--red)}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border-2);border-radius:9px;padding:10px 12px;font:inherit;font-size:13.5px;background:#fff;color:var(--text)}
+.field textarea{min-height:74px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-bg)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.taskmeta{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;background:#f7f8fb;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.taskmeta .k{font-size:11px;color:var(--muted-2);margin-bottom:3px}
+.taskmeta .v{font-size:13.5px;font-weight:600}
+.mactions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+
+.empty{background:var(--card);border:1px dashed var(--border-2);border-radius:var(--r);padding:56px 30px;text-align:center;color:var(--muted)}
+.empty i{font-size:34px;color:var(--muted-2);display:block;margin-bottom:12px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
+
+.detail-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.ring{position:relative;width:120px;height:120px;margin:0 auto}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:24px;font-weight:700}
+.ring .c span{font-size:11px;color:var(--green);font-weight:600}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.kv:last-child{border:none}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600}
+.ms{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ms:last-child{border:none}
+.ms .n{width:22px;height:22px;border-radius:50%;background:var(--gray-bg);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.ms .nm{flex:1;font-size:13.5px}
+.back{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;margin-bottom:16px}
+.back:hover{color:var(--text)}
+
+.emp-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.emp-head img{width:62px;height:62px;border-radius:14px}
+.emp-head h2{font-size:19px;font-weight:600}
+.emp-head .role{color:var(--muted);font-size:13px;margin-top:2px}
+.emp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.emp-stats .s{background:#f7f8fb;border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.emp-stats .s b{font-size:22px;font-weight:700;display:block}
+.emp-stats .s span{font-size:11.5px;color:var(--muted)}
+
+@media(max-width:1080px){.cards5{grid-template-columns:repeat(2,1fr)}.grid3,.detail-grid{grid-template-columns:1fr}.frow,.taskmeta,.emp-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.sidebar{display:none}.cards5{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">🤝</div>
+      <div><b>Prabh Aasra</b><span>Care & operations</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="active" data-v="dashboard"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+      <button data-v="projects"><i class="ti ti-folders"></i>Projects</button>
+      <button data-v="tasks"><i class="ti ti-checklist"></i>Tasks</button>
+      <button data-v="staff"><i class="ti ti-users"></i>Staff</button>
+      <button data-v="reports"><i class="ti ti-chart-bar"></i>Reports</button>
+      <button data-v="ai"><i class="ti ti-robot"></i>AI insights</button>
+      <button data-v="calendar"><i class="ti ti-calendar"></i>Calendar</button>
+      <button data-v="documents"><i class="ti ti-files"></i>Documents</button>
+      <button data-v="settings"><i class="ti ti-settings"></i>Settings</button>
+    </nav>
+    <div class="me">
+      <div class="perf"><div class="av" style="width:34px;height:34px">AV</div></div>
+      <div><b>Amit Verma</b><span>Executive Director</span></div>
+      <i class="ti ti-chevron-up" style="margin-left:auto;color:var(--sidebar-mut)"></i>
+    </div>
+  </aside>
+
+  <main class="main"><div class="content">
+
+    <!-- DASHBOARD -->
+    <section class="view show" id="view-dashboard">
+      <div class="head">
+        <div><h1>Good morning, Amit 👋</h1><p>Here's what's happening across Prabh Aasra today.</p></div>
+        <div class="datepill"><i class="ti ti-calendar"></i>18 June 2026</div>
+      </div>
+
+      <div class="cards5">
+        <div class="stat"><div class="ico" style="background:var(--indigo-bg);color:var(--indigo)"><i class="ti ti-folder"></i></div><div class="num">9</div><div class="lbl">Active projects</div><div class="delta up"><i class="ti ti-trending-up"></i>1 from last week</div></div>
+        <div class="stat"><div class="ico" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-circle-check"></i></div><div class="num">143</div><div class="lbl">Active tasks</div><div class="delta up"><i class="ti ti-trending-up"></i>12 from last week</div></div>
+        <div class="stat"><div class="ico" style="background:var(--red-bg);color:var(--red)"><i class="ti ti-clock-exclamation"></i></div><div class="num">9</div><div class="lbl">Overdue tasks</div><div class="delta down"><i class="ti ti-trending-down"></i>2 from yesterday</div></div>
+        <div class="stat"><div class="ico" style="background:var(--blue-bg);color:var(--blue)"><i class="ti ti-chart-line"></i></div><div class="num">87%</div><div class="lbl">On-time rate</div><div class="delta up"><i class="ti ti-trending-up"></i>5% from last week</div></div>
+        <div class="stat"><div class="ico" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-users"></i></div><div class="num">48</div><div class="lbl">Staff on system</div><div class="delta up"><i class="ti ti-trending-up"></i>3 this month</div></div>
+      </div>
+
+      <div class="grid3">
+        <div class="panel">
+          <h3>Project health <a onclick="go('projects')">View all</a></h3>
+          <div class="donutwrap"><canvas id="donut"></canvas><div class="center"><b>9</b><span>Total projects</span></div></div>
+          <div class="legend">
+            <div><span class="dot" style="background:var(--green)"></span>On track <b>6 (67%)</b></div>
+            <div><span class="dot" style="background:var(--amber)"></span>At risk <b>2 (22%)</b></div>
+            <div><span class="dot" style="background:var(--red)"></span>Critical <b>1 (11%)</b></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Tasks overview</h3>
+          <div class="tbar"><span class="nm">Completed</span><div class="track"><div class="fill" style="width:68%;background:var(--green)"></div></div><span class="v">68</span></div>
+          <div class="tbar"><span class="nm">In progress</span><div class="track"><div class="fill" style="width:66%;background:var(--blue)"></div></div><span class="v">66</span></div>
+          <div class="tbar"><span class="nm">Not started</span><div class="track"><div class="fill" style="width:24%;background:var(--muted-2)"></div></div><span class="v">24</span></div>
+          <div class="tbar"><span class="nm">Overdue</span><div class="track"><div class="fill" style="width:12%;background:var(--red)"></div></div><span class="v">9</span></div>
+          <div style="margin-top:18px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:13px">Across 4 sites · 8 departments</div>
+        </div>
+
+        <div class="panel">
+          <h3>Upcoming deadlines <a onclick="go('tasks')">View all</a></h3>
+          <div class="dl"><div><div class="nm">Hospital — slab casting</div><div class="dt">20 Jun 2026</div></div><div class="left" style="color:var(--red)">2 days left</div></div>
+          <div class="dl"><div><div class="nm">Records digitisation batch 3</div><div class="dt">22 Jun 2026</div></div><div class="left" style="color:var(--amber)">4 days left</div></div>
+          <div class="dl"><div><div class="nm">Ambulance fitness renewal</div><div class="dt">24 Jun 2026</div></div><div class="left" style="color:var(--amber)">6 days left</div></div>
+          <div class="dl"><div><div class="nm">CSR report — Q2</div><div class="dt">30 Jun 2026</div></div><div class="left" style="color:var(--muted)">12 days left</div></div>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="panel">
+          <h3>Top projects <a onclick="go('projects')">View all</a></h3>
+          <div class="proj"><span class="nm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--green)"></span>Hospital construction</span><div class="track"><div class="fill" style="width:85%;background:var(--green)"></div></div><span class="v">85%</span></div>
+          <div class="proj"><span class="nm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--green)"></span>Records digitisation</span><div class="track"><div class="fill" style="width:72%;background:var(--green)"></div></div><span class="v">72%</span></div>
+          <div class="proj"><span class="nm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--amber)"></span>Shelter 2 renovation</span><div class="track"><div class="fill" style="width:58%;background:var(--amber)"></div></div><span class="v">58%</span></div>
+          <div class="proj"><span class="nm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--red)"></span>Fleet upgrade</span><div class="track"><div class="fill" style="width:34%;background:var(--red)"></div></div><span class="v">34%</span></div>
+        </div>
+
+        <div class="panel">
+          <h3>Top performers <a onclick="go('staff')">View all</a></h3>
+          <div class="perf"><div class="av">SK</div><span class="nm">Simran Kaur</span><span class="v">96%</span></div>
+          <div class="perf"><div class="av">HK</div><span class="nm">Harpreet Kaur</span><span class="v">93%</span></div>
+          <div class="perf"><div class="av">RK</div><span class="nm">Raj Kumar</span><span class="v">91%</span></div>
+          <div class="perf"><div class="av">NS</div><span class="nm">Neha Sharma</span><span class="v">89%</span></div>
+          <div class="perf"><div class="av">AS</div><span class="nm">Aman Singh</span><span class="v">87%</span></div>
+        </div>
+
+        <div class="panel ai">
+          <h3 style="color:var(--indigo-d)">AI summary — today</h3>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div class="bot"><i class="ti ti-robot"></i></div>
+            <ul>
+              <li><i class="ti ti-alert-triangle"></i>2 projects are at risk this week</li>
+              <li><i class="ti ti-clock"></i>9 tasks are overdue across Civil & Records</li>
+              <li><i class="ti ti-user-x"></i>3 unit heads haven't posted updates today</li>
+              <li><i class="ti ti-trending-down"></i>Fleet upgrade is behind schedule</li>
+            </ul>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;margin-top:16px" onclick="go('ai')">View full AI report</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="view" id="view-projects">
+      <div id="proj-list">
+        <div class="head"><div><h1>Projects</h1><p>9 active projects across all sites.</p></div><button class="btn"><i class="ti ti-plus"></i>New project</button></div>
+        <div class="panel" style="padding:6px 18px">
+          <table>
+            <thead><tr><th>Project</th><th>Department</th><th>Manager</th><th>Due</th><th>Progress</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr onclick="openProject()" style="cursor:pointer"><td><b>Hospital construction</b></td><td>Civil</td><td>Simran Kaur</td><td>15 Dec 2026</td><td><span class="mini-track"><span class="mini-fill" style="width:85%;background:var(--green)"></span></span>85%</td><td><span class="badge b-green">On track</span></td></tr>
+              <tr onclick="openProject()" style="cursor:pointer"><td><b>Records digitisation</b></td><td>Records</td><td>Raj Kumar</td><td>30 Sep 2026</td><td><span class="mini-track"><span class="mini-fill" style="width:72%;background:var(--green)"></span></span>72%</td><td><span class="badge b-green">On track</span></td></tr>
+              <tr onclick="openProject()" style="cursor:pointer"><td><b>Shelter 2 renovation</b></td><td>Civil</td><td>Harpreet Kaur</td><td>10 Nov 2026</td><td><span class="mini-track"><span class="mini-fill" style="width:58%;background:var(--amber)"></span></span>58%</td><td><span class="badge b-amber">At risk</span></td></tr>
+              <tr onclick="openProject()" style="cursor:pointer"><td><b>Fleet upgrade</b></td><td>Transportation</td><td>Neha Sharma</td><td>05 Aug 2026</td><td><span class="mini-track"><span class="mini-fill" style="width:34%;background:var(--red)"></span></span>34%</td><td><span class="badge b-red">Critical</span></td></tr>
+              <tr onclick="openProject()" style="cursor:pointer"><td><b>Donor & CSR portal</b></td><td>IT</td><td>Aman Singh</td><td>20 Oct 2026</td><td><span class="mini-track"><span class="mini-fill" style="width:45%;background:var(--blue)"></span></span>45%</td><td><span class="badge b-blue">In progress</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="proj-detail" style="display:none">
+        <button class="back" onclick="closeProject()"><i class="ti ti-arrow-left"></i>Back to projects</button>
+        <div class="head">
+          <div style="display:flex;align-items:center;gap:12px"><h1>Hospital construction</h1><span class="badge b-green">On track</span></div>
+          <button class="btn ghost"><i class="ti ti-edit"></i>Edit project</button>
+        </div>
+        <p style="color:var(--muted);margin-bottom:20px;font-size:13px">Department: Civil · Manager: Simran Kaur · New 80-bed wing at the hospital site</p>
+        <div class="detail-grid">
+          <div class="panel">
+            <h3>Overall progress</h3>
+            <div class="ring"><canvas id="ring"></canvas><div class="c"><b>85%</b><span>On track</span></div></div>
+            <div style="margin-top:18px">
+              <div class="kv"><span>Start date</span><b>15 Jan 2024</b></div>
+              <div class="kv"><span>End date</span><b>15 Dec 2026</b></div>
+              <div class="kv"><span>Budget</span><b>₹2,50,00,000</b></div>
+              <div class="kv"><span>Budget used</span><b>₹1,75,00,000 (70%)</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Health trend</h3>
+            <canvas id="trend" style="max-height:170px"></canvas>
+            <div style="text-align:center;margin-top:12px"><b style="font-size:22px">88</b><span style="color:var(--muted);font-size:12px">/100 · healthy</span></div>
+          </div>
+          <div class="panel">
+            <h3>Tasks summary</h3>
+            <div class="kv"><span>Total tasks</span><b>150</b></div>
+            <div class="kv"><span>Completed</span><b style="color:var(--green)">120</b></div>
+            <div class="kv"><span>In progress</span><b style="color:var(--blue)">20</b></div>
+            <div class="kv"><span>Not started</span><b>6</b></div>
+            <div class="kv"><span>Overdue</span><b style="color:var(--red)">4</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Milestones</h3>
+          <div class="ms"><div class="n">1</div><div class="nm">Planning & approvals</div><span class="badge b-green">Completed</span><span style="color:var(--muted);font-size:12px;width:90px;text-align:right">15 Mar 2024</span></div>
+          <div class="ms"><div class="n">2</div><div class="nm">Land & foundation</div><span class="badge b-green">Completed</span><span style="color:var(--muted);font-size:12px;width:90px;text-align:right">30 Aug 2024</span></div>
+          <div class="ms"><div class="n">3</div><div class="nm">Structure & casting</div><span class="badge b-blue">In progress</span><span style="color:var(--muted);font-size:12px;width:90px;text-align:right">31 Jan 2026</span></div>
+          <div class="ms"><div class="n">4</div><div class="nm">Fit-out & installation</div><span class="badge b-gray">Not started</span><span style="color:var(--muted);font-size:12px;width:90px;text-align:right">30 Jun 2026</span></div>
+          <div class="ms"><div class="n">5</div><div class="nm">Go live</div><span class="badge b-gray">Not started</span><span style="color:var(--muted);font-size:12px;width:90px;text-align:right">15 Dec 2026</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="head"><div><h1>My tasks</h1><p>Tasks assigned to you and your teams.</p></div><button class="btn" onclick="openUpdate('TSK-101','Import donor data','Donor & CSR portal','20 Jun 2026')"><i class="ti ti-plus"></i>Post update</button></div>
+      <div class="tabs"><button class="active" data-f="all">All (5)</button><button data-f="progress">In progress</button><button data-f="overdue">Overdue</button><button data-f="completed">Completed</button></div>
+      <div id="tasklist">
+        <div class="tcard" data-st="progress">
+          <div class="id">TSK-101</div>
+          <div class="body"><div class="ttl">Import donor data</div><div class="meta"><div><span class="k">Project</span>Donor & CSR portal</div><div><span class="k">Due</span>20 Jun 2026</div><div><span class="k">Priority</span><span class="badge b-red">High</span></div></div></div>
+          <div class="pwrap"><div class="track"><div class="fill" style="width:75%;background:var(--green)"></div></div><b style="font-size:12px">75%</b></div>
+          <button class="btn ghost" onclick="openUpdate('TSK-101','Import donor data','Donor & CSR portal','20 Jun 2026')">Update now</button>
+        </div>
+        <div class="tcard" data-st="progress">
+          <div class="id">TSK-204</div>
+          <div class="body"><div class="ttl">Slab casting — east wing</div><div class="meta"><div><span class="k">Project</span>Hospital construction</div><div><span class="k">Due</span>25 Jun 2026</div><div><span class="k">Priority</span><span class="badge b-amber">Medium</span></div></div></div>
+          <div class="pwrap"><div class="track"><div class="fill" style="width:40%;background:var(--blue)"></div></div><b style="font-size:12px">40%</b></div>
+          <button class="btn ghost" onclick="openUpdate('TSK-204','Slab casting — east wing','Hospital construction','25 Jun 2026')">Update now</button>
+        </div>
+        <div class="tcard" data-st="overdue">
+          <div class="id">TSK-034</div>
+          <div class="body"><div class="ttl">Order cement — 50 bags</div><div class="meta"><div><span class="k">Project</span>Hospital construction</div><div><span class="k">Due</span>12 Jun 2026</div><div><span class="k">Priority</span><span class="badge b-red">High</span></div></div></div>
+          <div class="pwrap"><div class="track"><div class="fill" style="width:60%;background:var(--amber)"></div></div><b style="font-size:12px">60%</b></div>
+          <button class="btn ghost" onclick="openUpdate('TSK-034','Order cement — 50 bags','Hospital construction','12 Jun 2026')">Update now</button>
+        </div>
+        <div class="tcard" data-st="progress">
+          <div class="id">TSK-067</div>
+          <div class="body"><div class="ttl">Records batch 3 scan</div><div class="meta"><div><span class="k">Project</span>Records digitisation</div><div><span class="k">Due</span>22 Jun 2026</div><div><span class="k">Priority</span><span class="badge b-amber">Medium</span></div></div></div>
+          <div class="pwrap"><div class="track"><div class="fill" style="width:55%;background:var(--blue)"></div></div><b style="font-size:12px">55%</b></div>
+          <button class="btn ghost" onclick="openUpdate('TSK-067','Records batch 3 scan','Records digitisation','22 Jun 2026')">Update now</button>
+        </div>
+        <div class="tcard" data-st="completed">
+          <div class="id">TSK-012</div>
+          <div class="body"><div class="ttl">Clear debris — main gate</div><div class="meta"><div><span class="k">Project</span>Daily ops</div><div><span class="k">Due</span>17 Jun 2026</div><div><span class="k">Priority</span><span class="badge b-gray">Low</span></div></div></div>
+          <div class="pwrap"><div class="track"><div class="fill" style="width:100%;background:var(--green)"></div></div><b style="font-size:12px">100%</b></div>
+          <button class="btn ghost" disabled style="opacity:.5">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF -->
+    <section class="view" id="view-staff">
+      <div id="staff-list">
+        <div class="head"><div><h1>Staff</h1><p>48 people across 8 departments.</p></div></div>
+        <div class="panel" style="padding:6px 18px">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Tasks</th><th>Performance</th></tr></thead>
+            <tbody>
+              <tr onclick="go('emp')" style="cursor:pointer"><td><b>Aman Singh</b></td><td>Project coordinator</td><td>IT</td><td>22</td><td><span class="mini-track"><span class="mini-fill" style="width:96%;background:var(--green)"></span></span>96%</td></tr>
+              <tr onclick="go('emp')" style="cursor:pointer"><td><b>Simran Kaur</b></td><td>Unit head</td><td>Civil</td><td>31</td><td><span class="mini-track"><span class="mini-fill" style="width:93%;background:var(--green)"></span></span>93%</td></tr>
+              <tr onclick="go('emp')" style="cursor:pointer"><td><b>Harpreet Kaur</b></td><td>Unit head</td><td>Healthcare</td><td>27</td><td><span class="mini-track"><span class="mini-fill" style="width:91%;background:var(--green)"></span></span>91%</td></tr>
+              <tr onclick="go('emp')" style="cursor:pointer"><td><b>Raj Kumar</b></td><td>Unit head</td><td>Records</td><td>19</td><td><span class="mini-track"><span class="mini-fill" style="width:88%;background:var(--green)"></span></span>88%</td></tr>
+              <tr onclick="go('emp')" style="cursor:pointer"><td><b>Neha Sharma</b></td><td>Unit head</td><td>Transportation</td><td>14</td><td><span class="mini-track"><span class="mini-fill" style="width:72%;background:var(--amber)"></span></span>72%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPLOYEE OVERVIEW -->
+    <section class="view" id="view-emp">
+      <button class="back" onclick="go('staff')"><i class="ti ti-arrow-left"></i>Back to staff</button>
+      <div class="head"><div><h1>Employee overview</h1></div><button class="btn ghost"><i class="ti ti-download"></i>Export report</button></div>
+      <div class="detail-grid" style="grid-template-columns:1.5fr 1fr">
+        <div class="panel">
+          <div class="emp-head">
+            <div class="ring" style="width:62px;height:62px"><div style="width:62px;height:62px;border-radius:14px;background:var(--indigo-bg);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">AS</div></div>
+            <div><h2>Aman Singh <span class="badge b-green" style="vertical-align:middle">Active</span></h2><div class="role">Project coordinator · IT · aman.singh@prabhaasra.org</div></div>
+          </div>
+          <div class="emp-stats">
+            <div class="s"><b>22</b><span>Assigned</span></div>
+            <div class="s"><b style="color:var(--green)">18</b><span>Completed</span></div>
+            <div class="s"><b style="color:var(--red)">1</b><span>Delayed</span></div>
+            <div class="s"><b>100%</b><span>Update rate</span></div>
+          </div>
+          <h3>Task summary</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Project</th><th>Due</th><th>Status</th><th>Progress</th></tr></thead>
+            <tbody>
+              <tr><td>TSK-101</td><td>Donor & CSR portal</td><td>20 Jun</td><td><span class="badge b-blue">In progress</span></td><td>75%</td></tr>
+              <tr><td>WEB-204</td><td>Donor & CSR portal</td><td>25 Jun</td><td><span class="badge b-blue">In progress</span></td><td>40%</td></tr>
+              <tr><td>EVT-034</td><td>Medical camp</td><td>12 Jun</td><td><span class="badge b-green">Completed</span></td><td>100%</td></tr>
+              <tr><td>DOC-012</td><td>Reporting</td><td>18 Jun</td><td><span class="badge b-blue">In progress</span></td><td>20%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Performance score</h3>
+          <div style="text-align:center;margin:8px 0 16px"><b style="font-size:40px;font-weight:700;color:var(--green)">96%</b><div style="color:var(--green);font-weight:600;font-size:13px">Excellent</div></div>
+          <canvas id="empchart" style="max-height:150px"></canvas>
+          <h3 style="margin-top:22px">Recent updates</h3>
+          <div class="kv"><span>Updated TSK-101</span><b style="color:var(--green)">75%</b></div>
+          <div class="kv"><span>Uploaded test report</span><b style="color:var(--blue)">40%</b></div>
+          <div class="kv"><span>Completed EVT-034</span><b style="color:var(--green)">Done</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMPLE PLACEHOLDER VIEWS -->
+    <section class="view" id="view-reports"><div class="head"><h1>Reports</h1></div><div class="empty"><i class="ti ti-chart-bar"></i><b>Reports live here</b>Weekly per-unit-head performance, overdue trends and project roll-ups — generated from the same task data and written up by Claude.</div></section>
+    <section class="view" id="view-ai"><div class="head"><h1>AI insights</h1></div><div class="empty"><i class="ti ti-robot"></i><b>Your daily AI report</b>Claude reads every project and task each morning and flags what's at risk, who's behind, and what needs your attention first.</div></section>
+    <section class="view" id="view-calendar"><div class="head"><h1>Calendar</h1></div><div class="empty"><i class="ti ti-calendar"></i><b>Deadlines & milestones</b>A month view of every task due date and project milestone across all sites.</div></section>
+    <section class="view" id="view-documents"><div class="head"><h1>Documents</h1></div><div class="empty"><i class="ti ti-files"></i><b>Evidence & files</b>Photos, reports and proof attached to task updates — stored in your Google Drive, linked here.</div></section>
+    <section class="view" id="view-settings"><div class="head"><h1>Settings</h1></div><div class="empty"><i class="ti ti-settings"></i><b>People, roles & authority</b>Define who can assign to whom, manage departments and sites, and control what each role can see.</div></section>
+
+  </div></main>
+</div>
+
+<!-- DAILY TASK UPDATE MODAL -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeUpdate()">
+  <div class="modal">
+    <div class="mh"><i class="ti ti-clipboard-text"></i><b>Daily task update</b></div>
+    <div class="taskmeta">
+      <div><div class="k">Task ID</div><div class="v" style="color:var(--indigo)" id="m-id">TSK-101</div></div>
+      <div><div class="k">Task</div><div class="v" id="m-name">Import donor data</div></div>
+      <div><div class="k">Project</div><div class="v" id="m-proj">Donor & CSR portal</div></div>
+      <div><div class="k">Due date</div><div class="v" id="m-due">20 Jun 2026</div></div>
+    </div>
+    <div class="field"><label>Today's work done <span class="req">*</span></label><textarea placeholder="Describe what you completed today…">Completed donor import module and fixed validation issues. Working on email integration.</textarea></div>
+    <div class="frow">
+      <div class="field"><label>Progress (%) <span class="req">*</span></label><input type="number" value="75" min="0" max="100"></div>
+      <div class="field"><label>Hours worked</label><select><option>6 hours</option><option>4 hours</option><option>8 hours</option></select></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>Blocker (if any)</label><select><option>Waiting for approval</option><option>None</option><option>Material shortage</option><option>Pending vendor</option></select></div>
+      <div class="field"><label>Evidence / proof (link or upload)</label><input type="text" value="https://drive.google.com/file/d/abc123xyz"></div>
+    </div>
+    <div class="field"><label>Tomorrow's plan</label><textarea placeholder="What will you work on next?">Complete email integration and start testing.</textarea></div>
+    <div class="mactions"><button class="btn ghost" onclick="closeUpdate()">Cancel</button><button class="btn" onclick="closeUpdate()">Submit update</button></div>
+  </div>
+</div>
+
+<script>
+var charted={};
+function go(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.remove('show')});
+  var t=document.getElementById('view-'+v); if(t)t.classList.add('show');
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.v===v)});
+  if(v==='projects'){document.getElementById('proj-list').style.display='block';document.getElementById('proj-detail').style.display='none';}
+  if(v==='staff'){document.getElementById('staff-list').style.display='block';}
+  drawCharts(v);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+
+function openProject(){document.getElementById('proj-list').style.display='none';document.getElementById('proj-detail').style.display='block';drawCharts('proj-detail');window.scrollTo(0,0);}
+function closeProject(){document.getElementById('proj-detail').style.display='none';document.getElementById('proj-list').style.display='block';window.scrollTo(0,0);}
+
+function openUpdate(id,name,proj,due){document.getElementById('m-id').textContent=id;document.getElementById('m-name').textContent=name;document.getElementById('m-proj').textContent=proj;document.getElementById('m-due').textContent=due;document.getElementById('modal').classList.add('show');}
+function closeUpdate(){document.getElementById('modal').classList.remove('show');}
+
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');
+  var f=b.dataset.f;
+  document.querySelectorAll('#tasklist .tcard').forEach(function(c){c.style.display=(f==='all'||c.dataset.st===f)?'flex':'none';});
+}});
+
+function mk(id,type,data,opts){if(charted[id])return;var el=document.getElementById(id);if(!el||!window.Chart)return;charted[id]=new Chart(el,{type:type,data:data,options:opts});}
+
+function drawCharts(v){
+  var grid={grid:{color:'#eef0f3'},ticks:{color:'#9aa0ad',font:{size:11}}};
+  if(v==='dashboard'){
+    mk('donut','doughnut',{labels:['On track','At risk','Critical'],datasets:[{data:[6,2,1],backgroundColor:['#16a34a','#d97706','#dc2626'],borderWidth:0}]},{cutout:'72%',plugins:{legend:{display:false}}});
+  }
+  if(v==='proj-detail'){
+    mk('ring','doughnut',{labels:['Done','Left'],datasets:[{data:[85,15],backgroundColor:['#16a34a','#eef0f3'],borderWidth:0}]},{cutout:'78%',plugins:{legend:{display:false},tooltip:{enabled:false}}});
+    mk('trend','line',{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{data:[70,74,72,80,84,88],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#16a34a'}]},{plugins:{legend:{display:false}},scales:{y:grid,x:grid}});
+  }
+  if(v==='emp'){
+    mk('empchart','line',{labels:['W1','W2','W3','W4','W5','W6'],datasets:[{data:[82,86,84,90,93,96],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#16a34a'}]},{plugins:{legend:{display:false}},scales:{y:grid,x:grid}});
+  }
+}
+window.addEventListener('load',function(){drawCharts('dashboard')});
+</script>
+</body>
+</html>
